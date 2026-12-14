@@ -2,8 +2,8 @@ import streamlit as st
 
 st.title("🛒 Sistema POS - Mi Tienda")
 
-if "items" not in st.session_state:
-    st.session_state.items = []
+if "carrito" not in st.session_state:
+    st.session_state.carrito = []
 if "ventas_dia" not in st.session_state:
     st.session_state.ventas_dia = []
 
@@ -17,7 +17,7 @@ with col_prec:
 if st.button("➕ Agregar producto"):
     if nombre.strip() != "" and precio > 0:
         subtotal = cantidad * precio
-        st.session_state.items.append({
+        st.session_state.carrito.append({
             "nombre": nombre.strip(),
             "cantidad": cantidad,
             "precio": precio,
@@ -25,10 +25,10 @@ if st.button("➕ Agregar producto"):
         })
 
 st.subheader("🧾 Recibo de venta")
-total = sum(item["subtotal"] for item in st.session_state.items)
+total = sum(prod["subtotal"] for prod in st.session_state.carrito)
 
-for item in st.session_state.items:
-    st.write(f"**{item['cantidad']}x {item['nombre']}** ($ {item['precio']:,} c/u) -> **$ {item['subtotal']:,}**")
+for prod in st.session_state.carrito:
+    st.write(f"**{prod['cantidad']}x {prod['nombre']}** ($ {prod['precio']:,} c/u) -> **$ {prod['subtotal']:,}**")
 
 st.success(f"TOTAL A COBRAR: $ {total:,}")
 
@@ -44,11 +44,11 @@ with col1:
     if st.button("✅ Finalizar venta"):
         if total > 0:
             st.session_state.ventas_dia.append(total)
-            st.session_state.items = []
+            st.session_state.carrito = []
             st.rerun()
 with col2:
     if st.button("🗑️ Cancelar recibo"):
-        st.session_state.items = []
+        st.session_state.carrito = []
         st.rerun()
 
 with st.sidebar:
